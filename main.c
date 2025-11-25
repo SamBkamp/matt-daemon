@@ -7,9 +7,6 @@
 #define LOG_FILE "test_logs.txt"
 #define ERROR_FILE "error_logs.txt"
 
-#define OPEN_OPTIONS S_IWUSR | S_IRUSR | S_IRGRP | S_IROTH
-#define OPEN_PERMS O_WRONLY | O_CREAT
-
 void child_worker(const char *path){
   //create new session and become session leader (with no tty)
   setsid();
@@ -22,14 +19,14 @@ void child_worker(const char *path){
     return;
   }
 
-  //closes stdout and stderr
-  close(1);
-  close(2);
+  close(stdin);
+  close(stdout);
+  close(stderr);
+
   umask(000);
-  int logs = open(LOG_FILE, OPEN_PERMS, OPEN_OPTIONS);
-  int error = open(ERROR_FILE, OPEN_PERMS, OPEN_OPTIONS);
-  //close stdin
-  close(0);
+
+  freopen(LOG_FILE, "w", stdout);
+  freopen(ERROR_FILE, "w", stderr);
 
   //all done! ready to work
   puts("hello");
